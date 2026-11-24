@@ -137,4 +137,21 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('search', fn (Request $r) =>
             self::limit(Limit::perMinute(60)->by($r->ip()), 'অনেক বেশি search'));
     }
+
+    // সীমা পার হলে বাংলায় message: AJAX হলে JSON, form হলে redirect back
+    private static function limit(Limit $limit, string $message): Limit
+    {
+        return $limit->response(function (Request $request, array $headers) use ($message) {
+            $seconds = (int) ($headers['Retry-After'] ?? 60);
+            $wait    = $seconds >= 60
+                ? ceil($seconds / 60) . ' মিনিট'
+                : $seconds . ' সেকেন্ড';
+
+            $text = "{$message}। {$wait} পর আবার চেষ্টা করুন।";
+
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'message' => $text], 429, $headers)
+                : back()->with('error', $text)->withHeaders($headers);
+        });
+    }
 }
