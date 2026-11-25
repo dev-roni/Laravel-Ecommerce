@@ -46,23 +46,23 @@ Route::middleware('guest')->group(function () {
     // ── Email OTP (Customer) ──────────────────────────
     Route::get('verify/otp',    [VerificationController::class, 'showOtp'])
         ->name('verify.otp');
-    Route::post('verify/otp',   [VerificationController::class, 'verifyOtp'])
-        ->name('verify.otp.post');
+    Route::post('verify/otp', [VerificationController::class, 'verifyOtp'])
+     ->middleware('throttle:otp-verify')->name('verify.otp.post');
     Route::post('verify/resend', [VerificationController::class, 'resendOtp'])
-        ->name('verify.resend');
+     ->middleware('throttle:otp-send')->name('verify.resend');
 
     // ── Google Authenticator (Admin) ──────────────────
     Route::get('verify/authenticator',  [VerificationController::class, 'showAuthenticator'])
         ->middleware('throttle:5,1')->name('verify.authenticator');
     Route::post('verify/authenticator', [VerificationController::class, 'verifyAuthenticator'])
-        ->name('verify.authenticator.post');
+     ->middleware('throttle:two-factor')->name('verify.authenticator.post');
 
     // auth middleware ছাড়া, session-এর pending user দিয়ে সুরক্ষিত
     Route::get('2fa/setup', [TwoFactorController::class, 'setup'])
         ->name('2fa.setup');
 
     Route::post('2fa/confirm', [TwoFactorController::class, 'confirm'])
-        ->middleware('throttle:10,1')->name('2fa.confirm');
+     ->middleware('throttle:two-factor')->name('2fa.confirm');
 });
 
 Route::middleware('auth')->group(function () {

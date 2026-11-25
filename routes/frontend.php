@@ -22,33 +22,37 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
+    Route::middleware('throttle:cart')->group(function () {
+        Route::post('cart/add', [CartController::class, 'add'])->name('cart.add');
+        Route::patch('cart/{cartItem}', [CartController::class, 'update'])->name('cart.update');
+        Route::delete('cart/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');
+        Route::post('wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+        Route::post('buy-now', [BuyNowController::class, 'store'])->name('buy-now.store');
+    });
         // Cart
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-    Route::middleware('throttle:30,1')->post('/cart/add', [CartController::class, 'add'])->name('cart.add');
-    Route::patch('/cart/{cartItem}', [CartController::class, 'update'])->name('cart.update');
-    Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');
 
     //buy now
-    Route::post('buy-now', [BuyNowController::class, 'store'])
-         ->name('buy-now.store');
     Route::get('buy-now/checkout', [BuyNowController::class, 'checkout'])
          ->name('buy-now.checkout');
     Route::post('buy-now/order', [BuyNowController::class, 'placeOrder'])
-         ->name('buy-now.order');
+         ->middleware('throttle:orders')->name('buy-now.order');
 
     // Checkout
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::post('checkout', [CheckoutController::class, 'store'])
+         ->middleware('throttle:orders')->name('checkout.store');
 
     //coupon apply/remove
-    Route::post('cart/coupon/apply',  [CartController::class, 'applyCoupon'])->name('cart.coupon.apply');
+     Route::post('cart/coupon/apply', [CartController::class, 'applyCoupon'])->middleware('throttle:coupon')->name('cart.coupon.apply');
     Route::post('cart/coupon/remove', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
 
     //payment
      Route::get('payment/pending/{order}',
         [PaymentController::class, 'pending'])
         ->name('payment.pending');
-    Route::middleware('throttle:30,1')->post('payment/initiate/{order}',[PaymentController::class, 'initiate'])->name('payment.initiate');
+    Route::post('payment/initiate/{order}', [PaymentController::class, 'initiate'])
+         ->middleware('throttle:payment')->name('payment.initiate');
 
     // Order success
     Route::get('/orders/{order}/success', [OrderController::class, 'success'])->name('orders.success');
@@ -64,7 +68,8 @@ Route::middleware('auth')->group(function () {
     Route::post('orders/{order}/refund', [RefundController::class, 'store'])->name('refunds.store');
 
     //product reviews
-    Route::post('/products/{product}/reviews',[ProductReviewController::class, 'store'])->name('reviews.store');
+    Route::post('products/{product}/reviews', [ProductReviewController::class, 'store'])
+         ->middleware('throttle:reviews')->name('reviews.store');
     Route::delete('/reviews/{review}', [ProductReviewController::class, 'destroy'])->name('reviews.destroy');
 
     //invoice generate
@@ -72,7 +77,6 @@ Route::middleware('auth')->group(function () {
 
     //wishlist
     Route::get('wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
-    Route::middleware('throttle:30,1')->post('wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
     Route::delete('wishlist/{wishlist}', [WishlistController::class, 'remove'])->name('wishlist.remove');
     Route::post('wishlist/{wishlist}/cart', [WishlistController::class, 'moveToCart'])->name('wishlist.to-cart');
     Route::post('wishlist/cart/all', [WishlistController::class, 'moveAllToCart'])->name('wishlist.all-to-cart');
@@ -81,14 +85,14 @@ Route::middleware('auth')->group(function () {
 
 // routes — Public routes
 Route::get('/', [ShopController::class, 'index'])->name('shop.index');
-Route::get('/search', [ShopController::class, 'search'])->name('shop.search');
+Route::get('/search', [ShopController::class, 'search'])->middleware('throttle:search')->name('shop.search');
 Route::get('/category/{slug}', [ShopController::class, 'category'])->name('shop.category');
 Route::get('/product/{slug}', [ShopController::class, 'product'])->name('shop.product');
 Route::get('recent-view',[ShopController::class, 'recentView'])->name('recent.view');
 Route::post('recently-viewed/clear',[ShopController::class, 'clearRecentlyViewed'])->name('recently-viewed.clear');
 
 // SSLCommerz callback — auth middleware ছাড়া
-Route::post('payment/success',  [PaymentController::class, 'success'])->name('sslc.success');
-Route::post('payment/fail',     [PaymentController::class, 'fail'])->name('sslc.failure');
-Route::post('payment/cancel',   [PaymentController::class, 'cancel'])->name('sslc.cancel');
-Route::post('payment/ipn',      [PaymentController::class, 'ipn'])->name('sslc.ipn');
+Route::post('payment/success',  [PaymentController::class, 'success'])->middleware('throttle:payment-callback')->name('sslc.success');
+Route::post('payment/fail',     [PaymentController::class, 'fail'])->middleware('throttle:payment-callback')->name('sslc.failure');
+Route::post('payment/cancel',   [PaymentController::class, 'cancel'])->middleware('throttle:payment-callback')->name('sslc.cancel');
+Route::post('payment/ipn',      [PaymentController::class, 'ipn'])->middleware('throttle:payment-callback')->name('sslc.ipn');
