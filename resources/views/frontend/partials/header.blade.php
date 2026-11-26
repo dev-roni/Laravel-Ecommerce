@@ -18,6 +18,37 @@
     loginUrl: @json(route('login')),
     recentViewClear: @json(route('recently-viewed.clear')),
   };
+
+  async function postJson(url, data = {}) {
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept':       'application/json',   // ← এটাই আসল
+            'X-CSRF-TOKEN': window.APP.csrfToken,
+        },
+        body: JSON.stringify(data),
+    });
+
+    // Login নেই / session শেষ
+    if (res.status === 401 || res.status === 419) {
+        window.location.href = window.APP.loginUrl;
+        return null;
+    }
+
+    // Rate limit
+    if (res.status === 429) {
+        const body = await res.json().catch(() => ({}));
+        showToast(body.message || 'অনেক বেশি request। একটু পরে চেষ্টা করুন।', 'error');
+        return null;
+    }
+
+    if (!res.ok && res.status !== 422) {
+        throw new Error('HTTP ' + res.status);
+    }
+
+    return res.json();
+  }
 </script>
 @vite(['resources/css/app.css','resources/js/app.js'])
 @stack('styles')
