@@ -25,7 +25,8 @@
         headers: {
             'Content-Type': 'application/json',
             'Accept':       'application/json',   // ← এটাই আসল
-            'X-CSRF-TOKEN': window.APP.csrfToken,
+            'X-CSRF-TOKEN': window.App.csrfToken,
+            'X-Requested-With': 'XMLHttpRequest',
         },
         body: JSON.stringify(data),
     });

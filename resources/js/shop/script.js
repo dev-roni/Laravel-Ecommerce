@@ -76,14 +76,10 @@ window.showToast = showToast;
 
 // ── Global addToCart ─────────────────────────────────────
 function addToCart(productId, variantId = null, quantity = 1) {
-    fetch(window.App.cartAddUrl, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': window.App.csrfToken,
-            'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: JSON.stringify({ product_id: productId, variant_id: variantId, quantity }),
+    postJson(window.App.cartAddUrl, {
+        product_id: productId,
+        variant_id: variantId,
+        quantity: quantity,
     })
         .then(async r => {
             if (r.status === 401) { window.location.href = window.App.loginUrl; return; }
