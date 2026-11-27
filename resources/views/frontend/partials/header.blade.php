@@ -33,7 +33,7 @@
 
     // Login নেই / session শেষ
     if (res.status === 401 || res.status === 419) {
-        window.location.href = window.APP.loginUrl;
+        window.location.href = window.App.loginUrl;
         return null;
     }
 

@@ -225,7 +225,7 @@
         if (!confirm('এই item সরাবেন?')) return;
         fetch(`/cart/${itemId}`, {
             method: 'DELETE',
-            headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+            headers: { 'X-CSRF-TOKEN': window.App.csrfToken },
         })
         .then(r => r.json())
         .then(data => {

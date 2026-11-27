@@ -1,3 +1,4 @@
+
 // ── Navbar shadow on scroll ──────────────────────────────
 window.addEventListener('scroll', () => {
     document.querySelector('.site-navbar').style.boxShadow =
@@ -76,16 +77,13 @@ window.showToast = showToast;
 
 // ── Global addToCart ─────────────────────────────────────
 function addToCart(productId, variantId = null, quantity = 1) {
+
     postJson(window.App.cartAddUrl, {
         product_id: productId,
         variant_id: variantId,
         quantity: quantity,
     })
-        .then(async r => {
-            if (r.status === 401) { window.location.href = window.App.loginUrl; return; }
-            if (!r.ok) throw new Error('Request failed');
-            return r.json();
-        })
+
         .then(data => {
             if (!data) return;
 
@@ -110,7 +108,6 @@ function addToCart(productId, variantId = null, quantity = 1) {
                 showToast(msg, 'error');
             }
         })
-        .catch(() => window.location.href = window.App.loginUrl);
 }
 window.addToCart = addToCart;
 
