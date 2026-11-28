@@ -77,38 +77,33 @@ window.showToast = showToast;
 
 // ── Global addToCart ─────────────────────────────────────
 function addToCart(productId, variantId = null, quantity = 1) {
-
     postJson(window.App.cartAddUrl, {
         product_id: productId,
         variant_id: variantId,
         quantity: quantity,
     })
-
         .then(data => {
             if (!data) return;
 
             if (data.success) {
-                const msg = data.message || 'পণ্য কার্টে যোগ হয়েছে!';
-                showToast(msg, 'success');
-                // update badge
-                let badge = document.getElementById('cart-count');
-                if (data.count > 0) {
-                    if (!badge) {
-                        badge = document.createElement('span');
-                        badge.id = 'cart-count';
-                        badge.className = 'cart-badge-pill';
-                        document.querySelector('a[href*="cart"].nav-icon-btn')?.appendChild(badge);
-                    }
-                    badge.textContent = data.count;
-                    badge.style.transform = 'scale(1.4)';
-                    setTimeout(() => badge.style.transform = 'scale(1)', 300);
-                }
+                showToast(data.message || 'পণ্য কার্টে যোগ হয়েছে!', 'success');
+                updateCartBadge(data.count);
             } else {
-                const msg = data.message || 'কিছু একটা সমস্যা হয়েছে!';
-                showToast(msg, 'error');
+                showToast(data.message || 'কিছু একটা সমস্যা হয়েছে!', 'error');
             }
         })
+        .catch(() => showToast('কিছু একটা সমস্যা হয়েছে!', 'error'));
 }
+
+function updateCartBadge(count) {
+    document.querySelectorAll('.cart-count').forEach(badge => {
+        badge.textContent = count;
+        badge.classList.toggle('d-none', !(count > 0));
+        badge.style.transform = 'scale(1.4)';
+        setTimeout(() => badge.style.transform = 'scale(1)', 300);
+    });
+}
+
 window.addToCart = addToCart;
 
 

@@ -22,10 +22,7 @@
       @auth
         <a href="{{ route('cart.index') }}" class="nav-icon-btn position-relative">
           <i class="fa-solid fa-bag-shopping"></i>
-          
-          @if($cartCount > 0)
-            <span class="cart-badge-pill">{{ $cartCount }}</span>
-          @endif
+          <span class="cart-badge-pill cart-count {{ $cartCount > 0 ? '' : 'd-none' }}">{{ $cartCount }}</span>
         </a>
       @endauth
       <button class="navbar-toggler border-0 p-1"
@@ -70,12 +67,9 @@
       <div class="d-flex align-items-center gap-2">
         @auth
           {{-- Cart --}}
-          <a href="{{ route('cart.index') }}" class="nav-icon-btn position-relative">
+          <a href="{{ route('cart.index') }}" class="nav-icon-btn position-relative" id="cart-link">
             <i class="fa-solid fa-bag-shopping"></i>
-            
-            @if($cartCount > 0)
-              <span class="cart-badge-pill" id="cart-count">{{ $cartCount }}</span>
-            @endif
+            <span class="cart-badge-pill cart-count {{ $cartCount > 0 ? '' : 'd-none' }}">{{ $cartCount }}</span>
           </a>
           {{-- User Dropdown --}}
           <div class="dropdown">
