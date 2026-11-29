@@ -60,16 +60,12 @@
                                 {{-- Quantity control --}}
                                 <div class="d-flex align-items-center gap-2">
                                     <button class="btn btn-outline-secondary btn-sm"
-                                            onclick="updateQty({{ $item->id }}, {{ $item->quantity - 1 }})">
-                                        −
-                                    </button>
+                                            onclick="changeQty({{ $item->id }}, -1)">−</button>
                                     <span id="qty-{{ $item->id }}" style="min-width:30px;text-align:center">
                                         {{ $item->quantity }}
                                     </span>
                                     <button class="btn btn-outline-secondary btn-sm"
-                                            onclick="updateQty({{ $item->id }}, {{ $item->quantity + 1 }})">
-                                        +
-                                    </button>
+                                            onclick="changeQty({{ $item->id }}, 1)">+</button>
                                 </div>
 
                                 {{-- Subtotal --}}
@@ -190,13 +186,24 @@
 </div>
 
 <script>
-    function updateQty(itemId, qty) {
+    function changeQty(itemId, delta) {
+        const current = parseInt(document.getElementById('qty-' + itemId).textContent, 10);
+        const next = current + delta;
 
+        if (next <= 0) {
+            removeItem(itemId);
+            return;
+        }
+        updateQty(itemId, next);
+    }
+
+    function updateQty(itemId, qty) {
         fetch(`/cart/${itemId}`, {
             method: 'PATCH',
             headers: {
-                'Content-Type':  'application/json',
-                'X-CSRF-TOKEN':  document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.App.csrfToken,
             },
             body: JSON.stringify({ quantity: qty }),
         })
@@ -206,17 +213,14 @@
                 alert(data.message);
                 return;
             }
-            if (qty <= 0) {
-                document.getElementById('cart-item-' + itemId)?.remove();
-            } else {
-                document.getElementById('qty-' + itemId).textContent = qty;
-                document.getElementById('subtotal-' + itemId).textContent = '৳' + data.subtotal;
-            }
+            document.getElementById('qty-' + itemId).textContent = qty;
+            document.getElementById('subtotal-' + itemId).textContent = '৳' + data.subtotal;
             document.getElementById('summary-total').textContent = '৳' + data.total;
-
-            // Cart count update
-            const badge = document.getElementById('cart-count');
-            if (badge) badge.textContent = data.count;
+            window.updateCartBadge?.(data.count);
+        })
+        .catch(err => {
+            console.error(err);
+            alert('কিছু একটা সমস্যা হয়েছে!');
         });
     }
 
@@ -225,14 +229,23 @@
         if (!confirm('এই item সরাবেন?')) return;
         fetch(`/cart/${itemId}`, {
             method: 'DELETE',
-            headers: { 'X-CSRF-TOKEN': window.App.csrfToken },
+            headers: { 
+                'X-CSRF-TOKEN': window.App.csrfToken,
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+             },
+            
         })
         .then(r => r.json())
         .then(data => {
             document.getElementById('cart-item-' + itemId)?.remove();
-            const badge = document.getElementById('cart-count');
-            if (badge) badge.textContent = data.count;
+            window.updateCartBadge?.(data.count);
             if (data.count === 0) location.reload();
+        })
+        .catch(err => {
+            console.error(err);
+            alert('কিছু একটা সমস্যা হয়েছে!');
         });
     }
 

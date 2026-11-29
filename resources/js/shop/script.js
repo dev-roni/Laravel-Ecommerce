@@ -94,6 +94,7 @@ function addToCart(productId, variantId = null, quantity = 1) {
         })
         .catch(() => showToast('কিছু একটা সমস্যা হয়েছে!', 'error'));
 }
+window.addToCart = addToCart;
 
 function updateCartBadge(count) {
     document.querySelectorAll('.cart-count').forEach(badge => {
@@ -103,8 +104,8 @@ function updateCartBadge(count) {
         setTimeout(() => badge.style.transform = 'scale(1)', 300);
     });
 }
+window.updateCartBadge = updateCartBadge;
 
-window.addToCart = addToCart;
 
 
 
