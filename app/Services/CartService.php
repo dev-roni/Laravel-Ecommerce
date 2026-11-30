@@ -24,7 +24,7 @@ class CartService
     // Cart-এ কতটি item
     public function count(): int
     {
-        return CartItem::where('user_id', Auth::id())->sum('quantity');
+        return CartItem::where('user_id', Auth::id())->count();
     }
 
     // Subtotal
@@ -172,5 +172,21 @@ class CartService
         }
 
         return $errors;
+    }
+
+    //cart page e summary er jonno
+    public function summary(): array
+    {
+        $subtotal = $this->subtotal();
+        $shipping = $this->shippingCharge();
+        $discount = session('coupon.discount', 0);
+
+        return [
+            'count'    => $this->count(),
+            'subtotal' => $subtotal,
+            'shipping' => $shipping,
+            'discount' => $discount,
+            'total'    => $this->total(),
+        ];
     }
 }

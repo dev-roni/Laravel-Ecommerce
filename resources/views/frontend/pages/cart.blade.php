@@ -241,6 +241,7 @@
         .then(data => {
             document.getElementById('cart-item-' + itemId)?.remove();
             window.updateCartBadge?.(data.count);
+             showToast('পণ্য সরানো হয়েছে!', 'success');
             if (data.count === 0) location.reload();
         })
         .catch(err => {
