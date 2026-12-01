@@ -44,7 +44,8 @@ class CartService
     // সর্বমোট
     public function total(): float
     {
-        return $this->subtotal() + $this->shippingCharge();
+        $discount = session('coupon.discount', 0);
+        return $this->subtotal() + $this->shippingCharge() - $discount;
     }
 
     // Cart-এ যোগ করা
@@ -142,11 +143,11 @@ class CartService
                 ->where('user_id', Auth::id())
                 ->delete();
 
-        return [
+        return array_merge([
             'success' => true,
             'message' => 'সরানো হয়েছে।',
             'count'   => $this->count(),
-        ];
+        ], $this->summary());
     }
 
     // Cart খালি করা

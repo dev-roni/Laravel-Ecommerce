@@ -92,7 +92,7 @@
                         <table class="table table-sm mb-3">
                             <tr>
                                 <td>Subtotal</td>
-                                <td class="text-end" id="summary-subtotal">
+                                <td class="text-end" id="subtotal">
                                     ৳{{ number_format($subtotal) }}
                                 </td>
                             </tr>
@@ -123,7 +123,7 @@
                             <tr class="fw-bold">
                                 <td>সর্বমোট</td>
                                 <td class="text-end" id="summary-total">
-                                    ৳{{ number_format($subtotal + $shipping - session('coupon.discount', 0)) }}
+                                    ৳{{ number_format($total) }}
                                 </td>
                             </tr>
                         </table>
@@ -240,6 +240,8 @@
         .then(r => r.json())
         .then(data => {
             document.getElementById('cart-item-' + itemId)?.remove();
+            document.getElementById('summary-total').textContent = '৳' + data.total;
+            document.getElementById('subtotal').textContent = '৳' + data.subtotal;
             window.updateCartBadge?.(data.count);
              showToast('পণ্য সরানো হয়েছে!', 'success');
             if (data.count === 0) location.reload();
