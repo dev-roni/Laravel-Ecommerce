@@ -217,6 +217,7 @@
             document.getElementById('subtotal-' + itemId).textContent = '৳' + data.item_subtotal;
             document.getElementById('summary-total').textContent = '৳' + data.total;
             document.getElementById('subtotal').textContent = '৳' + data.subtotal;
+            document.getElementById('summary-shipping').textContent = '৳' + data.shipping;
             window.updateCartBadge?.(data.count);
         })
         .catch(err => {
@@ -242,6 +243,7 @@
         .then(data => {
             document.getElementById('cart-item-' + itemId)?.remove();
             document.getElementById('summary-total').textContent = '৳' + data.total;
+            document.getElementById('summary-shipping"').textContent = '৳' + data.shipping;
             document.getElementById('subtotal').textContent = '৳' + data.subtotal;
             window.updateCartBadge?.(data.count);
              showToast('পণ্য সরানো হয়েছে!', 'success');
