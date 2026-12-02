@@ -214,8 +214,9 @@
                 return;
             }
             document.getElementById('qty-' + itemId).textContent = qty;
-            document.getElementById('subtotal-' + itemId).textContent = '৳' + data.subtotal;
+            document.getElementById('subtotal-' + itemId).textContent = '৳' + data.item_subtotal;
             document.getElementById('summary-total').textContent = '৳' + data.total;
+            document.getElementById('subtotal').textContent = '৳' + data.subtotal;
             window.updateCartBadge?.(data.count);
         })
         .catch(err => {

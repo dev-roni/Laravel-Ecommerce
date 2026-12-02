@@ -128,12 +128,12 @@ class CartService
 
         $cartItem->update(['quantity' => $quantity]);
 
-        return [
-            'success'  => true,
-            'subtotal' => number_format($cartItem->subtotal),
-            'total'    => number_format($this->total()),
-            'count'    => $this->count(),
-        ];
+
+         return array_merge([
+            'success' => true,
+            'item_subtotal' => number_format($cartItem->subtotal),
+            'message' => 'update হয়েছে।',
+        ], $this->summary());
     }
 
     // Cart থেকে সরানো
@@ -145,8 +145,7 @@ class CartService
 
         return array_merge([
             'success' => true,
-            'message' => 'সরানো হয়েছে।',
-            'count'   => $this->count(),
+            'message' => 'সরানো হয়েছে।'
         ], $this->summary());
     }
 
@@ -187,7 +186,7 @@ class CartService
             'subtotal' => $subtotal,
             'shipping' => $shipping,
             'discount' => $discount,
-            'total'    => $this->total(),
+            'total'    => number_format($this->total()),
         ];
     }
 }
