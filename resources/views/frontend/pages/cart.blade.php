@@ -265,13 +265,8 @@
             return;
         }
 
-        fetch('{{ route("cart.coupon.apply") }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-            },
-            body: JSON.stringify({ code }),
+        postJson('{{ route("cart.coupon.apply") }}', {
+            code: code,
         })
         .then(r => r.json())
         .then(data => {
