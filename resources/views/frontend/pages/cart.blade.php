@@ -243,7 +243,7 @@
         .then(data => {
             document.getElementById('cart-item-' + itemId)?.remove();
             document.getElementById('summary-total').textContent = '৳' + data.total;
-            document.getElementById('summary-shipping"').textContent = '৳' + data.shipping;
+            document.getElementById('summary-shipping').textContent = '৳' + data.shipping;
             document.getElementById('subtotal').textContent = '৳' + data.subtotal;
             window.updateCartBadge?.(data.count);
              showToast('পণ্য সরানো হয়েছে!', 'success');
@@ -268,7 +268,6 @@
         postJson('{{ route("cart.coupon.apply") }}', {
             code: code,
         })
-        .then(r => r.json())
         .then(data => {
             if (data.success) {
                 location.reload(); // সহজে পুরো cart page reload

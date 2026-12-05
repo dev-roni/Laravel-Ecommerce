@@ -1056,35 +1056,32 @@ function handleAddToCart() {
 // buy now redirect
 
 function handleBuyNow() {
+
     @if($product->has_variants)
-        if (Object.keys(selectedAttrs).length < totalAttrGroups) {
+
+        const totalAttrGroups = document.querySelectorAll('[data-attr-name]').length;
+
+        if (Object.keys(selected).length < totalAttrGroups) {
             showToast('সব Variation নির্বাচন করুন।', false);
             return;
         }
+
         if (!selectedVariantId) {
             showToast('এই combination পাওয়া যাচ্ছে না।', false);
             return;
         }
+
     @endif
 
     const btn = document.getElementById('buyNowBtn');
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>...';
 
-    fetch(window.App.buyNowStore, {
-        method: 'POST',
-        headers: {
-            'Content-Type':  'application/json',
-            'X-CSRF-TOKEN': window.App.csrfToken,
-            'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: JSON.stringify({
+     postJson(window.App.buyNowStore, {
             product_id: {{ $product->id }},
             variant_id: selectedVariantId,
             quantity:   currentQty,
-        }),
-    })
-    .then(r => r.json())
+        })
     .then(data => {
         if (data.success) {
             window.location.href = data.redirect_url;
