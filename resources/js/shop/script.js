@@ -114,16 +114,10 @@ function toggleWishlist(event, productId, btn) {
     event.preventDefault();   // <a> এর default action বন্ধ করবে
     event.stopPropagation();  // parent এ event যেতে দেবে না
 
-    fetch(window.App.wishlistToggle, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': window.App.csrfToken,
-            'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: JSON.stringify({ product_id: productId }),
+
+    postJson(window.App.wishlistToggle, {
+        product_id: productId,
     })
-        .then(r => r.json())
         .then(data => {
             if (!data.success) return;
 
