@@ -87,5 +87,20 @@ class ImageUploadService
 
         return $stored;
     }
+    
+    public function delete(?string $path): void
+    {
+        if (!$path || str_contains($path, '..')) {
+            return;
+        }
+
+        $top = explode('/', $path)[0];
+
+        if (!in_array($top, config('uploads.directories'), true)) {
+            return;
+        }
+
+        Storage::disk('public')->delete($path);
+    }
 
 }
