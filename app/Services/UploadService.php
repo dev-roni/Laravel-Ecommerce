@@ -87,7 +87,7 @@ class ImageUploadService
 
         return $stored;
     }
-    
+
     public function delete(?string $path): void
     {
         if (!$path || str_contains($path, '..')) {
@@ -101,6 +101,33 @@ class ImageUploadService
         }
 
         Storage::disk('public')->delete($path);
+    }
+
+    public function deleteMany(array $paths): void
+    {
+        foreach ($paths as $path) {
+            $this->delete($path);
+        }
+    }
+
+    // ── helpers ─────────────────────────────────────
+
+    private function applyOrientation(GdImage $image, string $path): GdImage
+    {
+        if (!function_exists('exif_read_data')) {
+            return $image; // php.ini-তে extension=exif চালু করুন
+        }
+
+        $orientation = @exif_read_data($path)['Orientation'] ?? 1;
+
+        $rotated = match ($orientation) {
+            3       => imagerotate($image, 180, 0),
+            6       => imagerotate($image, -90, 0),
+            8       => imagerotate($image, 90, 0),
+            default => $image,
+        };
+
+        return $rotated ?: $image;
     }
 
 }
