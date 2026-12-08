@@ -1,0 +1,91 @@
+<?php
+// app/Services/ImageUploadService.php
+
+namespace App\Services;
+
+use finfo;
+use GdImage;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class ImageUploadService
+{
+    private const ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+
+    /**
+     * ছবি যাচাই করে, নতুন করে encode করে, random নামে সংরক্ষণ করে।
+     * ফেরত দেয় disk-relative path, যেমন: products/9f1c...webp
+     */
+    public function store(UploadedFile $file, string $dir, string $field = 'image'): string
+    {
+        $cfg = config('uploads');
+
+        // কোন folder-এ রাখা যাবে তা কোড ঠিক করে, ব্যবহারকারী নয়
+        if (!in_array($dir, $cfg['directories'], true)) {
+            throw new \InvalidArgumentException("Upload directory not allowed: {$dir}");
+        }
+
+        $path = $file->getRealPath();
+
+        if (!$file->isValid() || !$path || !is_file($path)) {
+            $this->fail($field, 'ফাইল আপলোড সম্পন্ন হয়নি। আবার চেষ্টা করুন।');
+        }
+
+        // ১. ফাইলের আকার
+        if (filesize($path) > $cfg['max_bytes']) {
+            $this->fail($field, 'ছবির সাইজ সর্বোচ্চ ' . round($cfg['max_bytes'] / 1048576) . ' MB হতে পারবে।');
+        }
+
+        // ২. আসল MIME type (নাম বা extension নয়, ফাইলের ভেতরের অংশ দেখে)
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($path);
+
+        if (!in_array($mime, self::ALLOWED_MIMES, true)) {
+            $this->fail($field, 'শুধু JPG, PNG বা WebP ছবি গ্রহণযোগ্য।');
+        }
+
+        // ৩. পিক্সেল সীমা — শুধু header পড়ে, ছবি decode করার আগেই
+        $info = @getimagesize($path);
+
+        if ($info === false) {
+            $this->fail($field, 'ছবিটি পড়া যাচ্ছে না। অন্য ফাইল দিন।');
+        }
+
+        [$width, $height] = $info;
+
+        if ($width < $cfg['min_side'] || $height < $cfg['min_side']) {
+            $this->fail($field, "ছবি অন্তত {$cfg['min_side']}×{$cfg['min_side']} পিক্সেলের হতে হবে।");
+        }
+
+        if ($width * $height > $cfg['max_pixels']) {
+            $this->fail($field, 'ছবির রেজোলিউশন অনেক বেশি। ছোট করে আবার দিন।');
+        }
+
+        // ৪. decode
+        $image = @imagecreatefromstring((string) file_get_contents($path));
+
+        if (!$image instanceof GdImage) {
+            $this->fail($field, 'ছবিটি নষ্ট বা অসমর্থিত।');
+        }
+
+        // ৫. EXIF অনুযায়ী ঘোরানো (re-encode করলে tag মুছে যায়, তাই আগে pixel ঘুরিয়ে নিতে হয়)
+        if ($mime === 'image/jpeg') {
+            $image = $this->applyOrientation($image, $path);
+        }
+
+        // ৬. বড় হলে ছোট করা
+        $image = $this->scaleDown($image, (int) $cfg['max_dimension']);
+
+        // ৭. নতুন করে encode — metadata ও ফাইলের ভেতরে লুকানো বাড়তি ডেটা বাদ যায়
+        [$binary, $ext] = $this->encode($image, $mime, (int) $cfg['quality']);
+
+        // ৮. নাম আমরা বানাই, ব্যবহারকারীর দেওয়া নাম কখনো নয়
+        $stored = $dir . '/' . Str::uuid() . '.' . $ext;
+
+        Storage::disk('public')->put($stored, $binary);
+
+        return $stored;
+    }
+
+}
