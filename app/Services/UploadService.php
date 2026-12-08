@@ -152,4 +152,29 @@ class ImageUploadService
         return $dst;
     }
 
+        private function encode(GdImage $image, string $sourceMime, int $quality): array
+    {
+        // 8-bit PNG (palette) সরাসরি WebP হয় না
+        if (!imageistruecolor($image)) {
+            imagepalettetotruecolor($image);
+        }
+
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+
+        ob_start();
+
+        if (function_exists('imagewebp')) {
+            imagewebp($image, null, $quality);
+            $ext = 'webp';
+        } elseif ($sourceMime === 'image/png') {
+            imagepng($image, null, 6);
+            $ext = 'png';
+        } else {
+            imagejpeg($image, null, $quality);
+            $ext = 'jpg';
+        }
+
+        return [ob_get_clean(), $ext];
+    }
 }
