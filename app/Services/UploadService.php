@@ -177,4 +177,8 @@ class ImageUploadService
 
         return [ob_get_clean(), $ext];
     }
+    private function fail(string $field, string $message): never
+    {
+        throw ValidationException::withMessages([$field => $message]);
+    }
 }
