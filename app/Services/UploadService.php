@@ -130,4 +130,26 @@ class ImageUploadService
         return $rotated ?: $image;
     }
 
+       private function scaleDown(GdImage $image, int $max): GdImage
+    {
+        $w = imagesx($image);
+        $h = imagesy($image);
+
+        if ($w <= $max && $h <= $max) {
+            return $image;
+        }
+
+        $ratio = min($max / $w, $max / $h);
+        $nw    = max(1, (int) round($w * $ratio));
+        $nh    = max(1, (int) round($h * $ratio));
+
+        $dst = imagecreatetruecolor($nw, $nh);
+        imagealphablending($dst, false);
+        imagesavealpha($dst, true);
+        imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 0, 0, 0, 127));
+        imagecopyresampled($dst, $image, 0, 0, 0, 0, $nw, $nh, $w, $h);
+
+        return $dst;
+    }
+
 }
