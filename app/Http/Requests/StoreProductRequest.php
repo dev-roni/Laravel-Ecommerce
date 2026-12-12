@@ -37,8 +37,8 @@ class StoreProductRequest extends FormRequest
             'has_variants'      => 'boolean',
 
             // ছবি
-            'images'            => 'nullable|array|max:5',
-            'images.*'          => 'image|mimes:jpg,jpeg,png,webp|max:2048',
+            'images'   => 'nullable|array|max:5',
+            'images.*' => \App\Support\ImageRules::single(),
             'primary_image'     => 'nullable|integer', // images array-এর index
 
             // variant

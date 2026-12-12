@@ -25,7 +25,7 @@ class StoreProductCategoryRequest extends FormRequest
             'name'        => 'required|string|max:100|min:2',
             'slug'                => 'required|string|unique:categories,slug|max:100', 
             'description'         => 'nullable|string|max:500', 
-            'image'               => 'nullable|image|mimes:jpeg,png,jpg|max:2048', 
+            'image' => \App\Support\ImageRules::single(),
             'parent_id'                    => 'nullable|integer|max:200|exists:categories,id', 
             'order'                        => 'nullable|integer|max:200', 
             'is_active'                    => 'boolean' 
