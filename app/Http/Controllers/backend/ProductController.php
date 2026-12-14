@@ -13,6 +13,10 @@ use App\Models\Category;
 use App\Models\Attribute;
 use App\Models\AttributeValue;
 
+use App\Services\ImageUploadService;
+use Illuminate\Validation\ValidationException;
+
+
 use Illuminate\Http\Request;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
@@ -65,8 +69,10 @@ class ProductController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreProductRequest $request)
+    public function store(StoreProductRequest $request, ImageUploadService $uploader)
     {
+        $stored = []; // DB ব্যর্থ হলে এগুলো মুছব
+
         DB::beginTransaction();
 
         try {
@@ -80,8 +86,10 @@ class ProductController extends Controller
 
             // ছবি আপলোড
             if ($request->hasFile('images')) {
-                foreach ($request->file('images') as $index => $image) {
-                    $path = $image->store('products', 'public');
+                foreach ($request->file('images', []) as $index => $image) {
+                    $path     = $uploader->store($image, 'products', 'images');
+                    $stored[] = $path;
+
                     $product->images()->create([
                         'image'      => $path,
                         'is_primary' => $index === 0,
@@ -109,12 +117,20 @@ class ProductController extends Controller
             return redirect()->route('admin.products.index')
                              ->with('success', '"' . $product->name . '" তৈরি হয়েছে।');
 
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->withInput()
-                         ->with('error', 'সমস্যা হয়েছে: ' . $e->getMessage());
         }
-    }
+        catch (ValidationException $e) {
+            DB::rollBack();
+            $uploader->deleteMany($stored);
+            throw $e;                                   // ফর্মে error দেখাবে
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            $uploader->deleteMany($stored);
+            report($e);                                 // log-এ যাবে
+            return back()->withInput()
+                ->with('error', 'সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+        }
+        }
 
     /**
      * Display the specified resource.
