@@ -162,8 +162,9 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateProductRequest $request, Product $product)
+    public function update(UpdateProductRequest $request, Product $product, ImageUploadService $uploader)
     {
+        $limit = config('uploads.max_images_per_product');
         DB::beginTransaction();
 
         try {
@@ -181,19 +182,29 @@ class ProductController extends Controller
                 $data['has_variants'] = true;
             }
 
+            if ($product->images()->count() + count($request->file('images', [])) > $limit) {
+                return back()->withInput()->withErrors([
+                    'images' => "একটি পণ্যে সর্বোচ্চ {$limit}টি ছবি রাখা যাবে।",
+                ]);
+            }
+
             $product->update($data);
 
             // নতুন ছবি আপলোড
             if ($request->hasFile('images')) {
-                foreach ($request->file('images') as $index => $image) {
-                    $path = $image->store('products', 'public');
+
+                foreach ($request->file('images', []) as $index => $image) {
+                    $path     = $uploader->store($image, 'products', 'images');
+                    $stored[] = $path;
+
                     $product->images()->create([
                         'image'      => $path,
-                        'is_primary' => false,
+                        'is_primary' => !$product->images()->exists() && $index === 0,
                         'order'      => $product->images()->max('order') + 1,
                     ]);
                 }
             }
+            
 
 
             DB::commit();
