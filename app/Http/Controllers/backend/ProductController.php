@@ -222,17 +222,18 @@ class ProductController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Product $product)
+    public function destroy(Product $product, ImageUploadService $uploader)
     {
-        // ছবি storage থেকে মুছো
-        foreach ($product->images as $image) {
-            Storage::disk('public')->delete($image->image);
-        }
+        $files = $product->images->pluck('image')
+            ->merge($product->variants->pluck('image'))
+            ->filter()->all();
 
-        $product->delete();
+        $product->delete();            // FK-তে আটকালে এখানেই exception, ফাইল অক্ষত থাকে
+        $uploader->deleteMany($files);
+
 
         return redirect()->route('admin.products.index')
-                         ->with('success', '"' . $product->name . '" মুছে ফেলা হয়েছে।');
+                         ->with('success', $product->name . ' মুছে ফেলা হয়েছে।');
     }
 
     // একটি ছবি মুছে ফেলা
