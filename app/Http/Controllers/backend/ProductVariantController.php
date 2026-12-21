@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests\ProductVariantRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use App\Services\ImageUploadService;
 
 class ProductVariantController extends Controller
 {
@@ -114,19 +115,15 @@ class ProductVariantController extends Controller
                                          ->toArray();
     }
 
-    public function updateImage(Request $request, Product $product, ProductVariant $variant)
+    public function updateImage(Request $request, Product $product, ProductVariant $variant, ImageUploadService $uploader)
     {
-        $request->validate([
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ]);
+        $request->validate(['image' => \App\Support\ImageRules::single(required: true)]);
 
-        // পুরনো ছবি থাকলে মুছো
-        if ($variant->image) {
-            Storage::disk('public')->delete($variant->image);
-        }
+        $new = $uploader->store($request->file('image'), 'variants');   // আগে নতুনটা রাখুন
+        $old = $variant->image;
 
-        $path = $request->file('image')->store('variants', 'public');
-        $variant->update(['image' => $path]);
+        $variant->update(['image' => $new]);
+        $uploader->delete($old);                                        // তারপর পুরনোটা মুছুন
 
         return back()->with('success', 'Variant-এর ছবি আপডেট হয়েছে।');
     }
