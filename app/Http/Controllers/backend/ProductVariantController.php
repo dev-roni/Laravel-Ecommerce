@@ -80,10 +80,12 @@ class ProductVariantController extends Controller
     }
 
     // একটি variant মুছা
-    public function destroy(Product $product, ProductVariant $variant)
+    public function destroy(Product $product, ProductVariant $variant, ImageUploadService $uploader)
     {
         $variant->attributeValues()->detach();
+        $file = $variant->image;
         $variant->delete();
+        $uploader->delete($file); 
 
         // আর কোনো variant না থাকলে has_variants false
         if (!$product->variants()->exists()) {
