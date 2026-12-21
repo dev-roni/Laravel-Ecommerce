@@ -83,7 +83,7 @@ class CategoryController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreProductCategoryRequest $request)
+    public function store(StoreProductCategoryRequest $request, ImageUploadService $uploader)
     {
         $validData = $request->validated();
 
@@ -107,10 +107,8 @@ class CategoryController extends Controller
                     $data['level'] = 1;
                 }
 
-                if($request->hasfile('image')){
-                    $path = $request->file('image')->store('categories','public');
-                    $validData['image'] = $path ;
-
+                if ($request->hasFile('image')) {
+                    $data['image'] = $uploader->store($request->file('image'), 'categories');
                 }
                 Category::create($validData);
 
