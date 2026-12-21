@@ -129,13 +129,12 @@ class ProductVariantController extends Controller
     }
 
     // ভেরিয়েন্ট এর ছবি মুছা
-    public function destroyImage(Product $product, ProductVariant $variant)
+    public function destroyImage(Product $product, ProductVariant $variant, ImageUploadService $uploader)
     {
-        if ($variant->image) {
-            Storage::disk('public')->delete($variant->image);
-            $variant->update(['image' => null]);
-        }
+        $old = $variant->image;
+        $variant->update(['image' => null]);
+        $uploader->delete($old);
 
-        return back()->with('success', 'Variant-এর ছবি মুছে ফেলা হয়েছে।');
+        return back()->with('success', 'ছবি মুছে ফেলা হয়েছে।');
     }
 }
