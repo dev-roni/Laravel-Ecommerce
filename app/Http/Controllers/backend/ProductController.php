@@ -237,10 +237,11 @@ class ProductController extends Controller
     }
 
     // একটি ছবি মুছে ফেলা
-    public function destroyImage(ProductImage $image)
+    public function destroyImage(ProductImage $image, ImageUploadService $uploader)
     {
-        Storage::disk('public')->delete($image->image);
+        $file = $image->image;
         $image->delete();
+        $uploader->delete($file);
 
         return back()->with('success', 'ছবি মুছে ফেলা হয়েছে।');
     }
