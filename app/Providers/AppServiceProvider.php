@@ -141,6 +141,8 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('search', fn (Request $r) =>
             self::limit(Limit::perMinute(60)->by($r->ip()), 'অনেক বেশি search'));
+        RateLimiter::for('uploads', fn (Request $r) =>
+            self::limit(Limit::perMinute(20)->by('upload|' . $userKey($r)), 'অনেক বেশি আপলোড'));
     }
 
     // সীমা পার হলে বাংলায় message: AJAX হলে JSON, form হলে redirect back
