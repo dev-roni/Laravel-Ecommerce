@@ -21,8 +21,16 @@ use Illuminate\Http\Request;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 
-class ProductController extends Controller
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
+
+class ProductController extends Controller implements HasMiddleware
 {
+
+    public static function middleware(): array
+    {
+        return [new Middleware('throttle:uploads', only: ['store', 'update'])];
+    }
     /**
      * Display a listing of the resource.
      */
