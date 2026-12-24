@@ -290,7 +290,26 @@ Pull requests are welcome. For significant changes, please open an issue first t
 Please make sure existing tests pass before submitting.
 
 ---
+## server setting
+file_uploads        = On
+upload_max_filesize = 6M
+post_max_size       = 32M      ; ৫টি ছবি × ৫MB + বাকি ফর্ম
+max_file_uploads    = 10
+memory_limit        = 256M
 
+extension=gd
+extension=fileinfo
+extension=exif                 ; আগে ; থাকলে তুলে দিন
+
+nginx
+location ^~ /storage/ {
+    try_files $uri =404;
+    expires 30d;
+    # এই block-এ add_header দিলে উপরের level-এর add_header (HSTS ইত্যাদি) ইনহেরিট হয় না
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Content-Security-Policy "default-src 'none'; img-src 'self'" always;
+}
+---
 ## License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
