@@ -34,4 +34,11 @@ class SettingService
         return null;
     }
 
+    public function groupOf(string $key): ?string
+    {
+        foreach (config('site_settings') as $name => $group) {
+            if (isset($group['fields'][$key])) return $name;
+        }
+        return null;
+    }
 }
