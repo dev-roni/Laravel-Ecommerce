@@ -23,4 +23,15 @@ class SettingService
         }
     }
 
+    // config থেকে একটা setting-এর সংজ্ঞা
+    private function definition(string $key): ?array
+    {
+        foreach (config('site_settings') as $group) {
+            if (isset($group['fields'][$key])) {
+                return $group['fields'][$key];
+            }
+        }
+        return null;
+    }
+
 }
