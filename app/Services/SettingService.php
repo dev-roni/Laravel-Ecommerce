@@ -41,4 +41,16 @@ class SettingService
         }
         return null;
     }
+
+     public function get(string $key, mixed $default = null): mixed
+    {
+        $def    = $this->definition($key);
+        $stored = $this->stored();
+
+        $value = (array_key_exists($key, $stored) && $stored[$key] !== null)
+            ? $stored[$key]
+            : ($def['default'] ?? $default);
+
+        return $this->cast($value, $def['type'] ?? 'text');
+    }
 }
