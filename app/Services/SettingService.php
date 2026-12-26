@@ -53,4 +53,19 @@ class SettingService
 
         return $this->cast($value, $def['type'] ?? 'text');
     }
+
+    public function setMany(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            $group = $this->groupOf($key);
+            if (!$group) continue; // config-এ নেই এমন key সেভ হবে না
+
+            Setting::updateOrCreate(
+                ['key' => $key],
+                ['group' => $group, 'value' => $value]
+            );
+        }
+
+        Cache::forget(self::CACHE_KEY);
+    }
 }
