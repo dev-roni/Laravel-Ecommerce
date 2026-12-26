@@ -1,0 +1,26 @@
+<?php
+// app/Services/SettingService.php
+
+namespace App\Services;
+
+use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
+
+class SettingService
+{
+    private const CACHE_KEY = 'settings:all';
+
+    // DB-তে সেভ করা সব মান (cache সহ)
+    private function stored(): array
+    {
+        try {
+            return Cache::rememberForever(self::CACHE_KEY, function () {
+                return Setting::pluck('value', 'key')->toArray();
+            });
+        } catch (\Throwable $e) {
+            // migrate চলার সময় টেবিল না থাকলে crash করবে না
+            return [];
+        }
+    }
+
+}
